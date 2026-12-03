@@ -2,21 +2,30 @@
 and without a bias, and its bf16 backward.
 
 Team 6 review: neither file had a test in this repository.
+CPU: the FusedScatterFn gradcheck needs only torch; the two fused_multi_proj tests run on the CPU but need Triton
+installed, because triton_fused_proj.py imports it. The beta/gk projection tests need CUDA.
 Run: PYTHONPATH=. python -m pytest -q tests/kernels/test_fused_proj_fixed.py"""
 import pytest
 import torch
 
 from tests.helpers import CUDA, rel, requires_cuda
 
-triton = pytest.importorskip("triton")
-from v5.kernels import fixed_kernels as fk  # noqa: E402
-from v5.kernels import triton_fused_proj as fp  # noqa: E402
+from v5.kernels import fixed_kernels as fk  # plain torch: test_scatter_gradcheck_fp64 runs without Triton
+
+
+def _fp():
+    """triton_fused_proj imports triton at module level, so even its plain-torch wrapper (fused_multi_proj) needs
+    Triton installed: skip only the tests that use it."""
+    pytest.importorskip("triton")
+    from v5.kernels import triton_fused_proj
+    return triton_fused_proj
 
 DEV = "cuda"
 
 
 def test_multi_proj_gradcheck_fp64():
-    """Sigmoid on splits 0 and 2, bias, a [3, 5, 8] input (CPU: the wrapper is plain torch)."""
+    """Sigmoid on splits 0 and 2, bias, a [3, 5, 8] input (CPU: the wrapper is plain torch; the import needs Triton)."""
+    fp = _fp()
     x = torch.randn(3, 5, 8, dtype=torch.float64, requires_grad=True)
     W = torch.randn(12, 8, dtype=torch.float64, requires_grad=True)
     b = torch.randn(12, dtype=torch.float64, requires_grad=True)
@@ -25,6 +34,7 @@ def test_multi_proj_gradcheck_fp64():
 
 
 def test_multi_proj_unused_output():
+    fp = _fp()
     x = torch.randn(4, 8, dtype=torch.float64, requires_grad=True)
     W = torch.randn(12, 8, dtype=torch.float64, requires_grad=True)
     a, _, _ = fp.fused_multi_proj(x, W, (4, 5, 3), None, (True, False, True))
@@ -53,6 +63,7 @@ def _beta_gk_ref(x, W, b, n):
 @pytest.mark.parametrize("with_bias", [True, False])
 @pytest.mark.parametrize("dtype,tol", [(torch.bfloat16, 1e-2), (torch.float32, 1e-5)])
 def test_beta_gk_projection(with_bias, dtype, tol):
+    fp = _fp()
     """fp32 inputs must be fp32 products (tl.dot defaults to TF32); a bias is optional, as FusedBetaGkFn assumes."""
     g = torch.Generator(device=DEV).manual_seed(0)
     x = torch.randn(2, 37, 256, device=DEV, generator=g).to(dtype)
@@ -65,6 +76,7 @@ def test_beta_gk_projection(with_bias, dtype, tol):
 
 @requires_cuda
 def test_beta_gk_backward_bf16():
+    fp = _fp()
     g = torch.Generator(device=DEV).manual_seed(1)
     x = torch.randn(2, 17, 128, device=DEV, generator=g).to(torch.bfloat16).requires_grad_(True)
     W = (torch.randn(64, 128, device=DEV, generator=g) * 0.05).to(torch.bfloat16).requires_grad_(True)
