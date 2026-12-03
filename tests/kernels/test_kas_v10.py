@@ -112,6 +112,14 @@ def test_target_outside_vocab_raises_with_check_targets():
         v10.kas_head_ce(head, torch.randn(8, 64, device=DEV), y, cfg=v10.Config(check_targets=True))
 
 
+def test_w_out_width_must_match_the_codec():
+    """Lab #1216: v10 builds Q from W_out viewed as [d, C, 32]; a W_out of another width raises ValueError."""
+    head = to_device(make_head(64, 16), DEV).eval()
+    head.W_out = torch.nn.Parameter(torch.randn(16, 64 * 32, device=DEV) * 0.02)
+    with pytest.raises(ValueError, match="channels"):
+        v10.kas_head_ce(head, torch.randn(4, 16, device=DEV), torch.randint(0, 64, (4,), device=DEV))
+
+
 def test_v10_and_stream_agree_with_the_same_mask():
     """Both backends, fp32, training with one keep mask and the main head + 2 MTP heads in one call."""
     head = to_device(make_head(1000, 96, seed=9), DEV).train()
