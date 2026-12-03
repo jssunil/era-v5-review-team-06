@@ -2,13 +2,16 @@
 
 Team 6 review: the kernel had no test in this repository. Cases: V a multiple of the 8192 block and not, softcap on and
 off, targets outside the vocabulary, eval under no_grad, a second backward, all targets ignored, no rows, bf16 over many
-chunks (uneven last chunk, ignored targets) and the bf16 weight-gradient accumulation across chunks.
+chunks (uneven last chunk, ignored targets), the bf16 weight-gradient accumulation across chunks, and bit-equal
+results in two processes.
 Run: PYTHONPATH=. python -m pytest -q tests/gpu/test_cross_entropy.py"""
+import sys
+
 import pytest
 import torch
 import torch.nn.functional as F
 
-from tests.helpers import CUDA, rel, requires_cuda
+from tests.helpers import CUDA, rel, requires_cuda, run_fresh, sha256_of
 
 pytestmark = requires_cuda
 DEV = "cuda"
@@ -173,3 +176,26 @@ def test_bf16_weight_gradient_error_does_not_grow_with_chunk_count():
     one = _bf16_vs_fp64(h, W, y, 0.0, 8192)[2]   # 8192 >= N: one chunk
     many = _bf16_vs_fp64(h, W, y, 0.0, 64)[2]    # 65 chunks
     assert many <= 1.25 * one
+
+
+def _grad_hash() -> dict:
+    """bf16 with softcap 15 over 17 chunks of 256 rows: sha256 of the loss, dh and dW."""
+    h, W, y = _bf16_case(4097, 50257, 256)
+    a, b = h.clone().requires_grad_(True), W.clone().requires_grad_(True)
+    loss = FusedLinearCrossEntropyLoss(softcap=15.0, max_chunk_gb=256 * 50257 * 2 / 2**30)(a, b, y)
+    loss.backward()
+    torch.cuda.synchronize()
+    return {"sha256": sha256_of(loss.detach(), a.grad, b.grad)}
+
+
+def test_bit_equal_in_two_processes():
+    """Rule 15: the same inputs give a bit-equal loss and gradients in two fresh processes."""
+    a = run_fresh("tests.gpu.test_cross_entropy", "--hash")
+    b = run_fresh("tests.gpu.test_cross_entropy", "--hash")
+    assert "sha256" in a, a
+    assert a == b
+
+
+if __name__ == "__main__" and sys.argv[1:] == ["--hash"]:
+    import json
+    print(json.dumps(_grad_hash()))

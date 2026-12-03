@@ -1,5 +1,6 @@
 """triton_moe_grouped_gemm.py against a float64 per-expert reference: empty experts and inputs, fp32 precision, the
-offsets variant with its documented bound, and expert offsets past 2^31 elements.
+offsets variant with its documented bound, expert offsets past 2^31 elements, and bit-equal output and gradients in
+two processes.
 
 Team 6 review: the kernel had no test in this repository. The 2^31 cases run in a fresh process (an illegal memory
 access poisons the CUDA context for every later test) and skip when the GPU has too little free memory.
@@ -9,7 +10,7 @@ import sys
 import pytest
 import torch
 
-from tests.helpers import CUDA, free_gib, rel, requires_cuda, run_fresh
+from tests.helpers import CUDA, free_gib, rel, requires_cuda, run_fresh, sha256_of
 
 pytestmark = requires_cuda
 DEV = "cuda"
@@ -104,6 +105,29 @@ def test_expert_offsets_past_2_31_elements(which):
     assert out["rel"] < 1e-2
 
 
+def _grad_hash() -> dict:
+    """bf16 forward and backward with uneven counts and an empty expert: sha256 of the output, da and db."""
+    g = torch.Generator(device=DEV).manual_seed(4)
+    counts = torch.tensor([700, 0, 13, 311, 1, 999, 64, 0])
+    a = torch.randn(int(counts.sum()), 1024, device=DEV, generator=g, dtype=torch.bfloat16)
+    b = torch.randn(8, 1024, 704, device=DEV, generator=g, dtype=torch.bfloat16) * 0.03
+    go = torch.randn(a.shape[0], 704, device=DEV, generator=g, dtype=torch.bfloat16)
+    got = _run(lambda x, w: mg.triton_grouped_gemm(x, w, counts), a, b, counts, go)
+    torch.cuda.synchronize()
+    return {"sha256": sha256_of(*got)}
+
+
+def test_bit_equal_in_two_processes():
+    """Rule 15: the same inputs give bit-equal output and gradients in two fresh processes."""
+    a = run_fresh("tests.gpu.test_moe_grouped_gemm", "--hash")
+    b = run_fresh("tests.gpu.test_moe_grouped_gemm", "--hash")
+    assert "sha256" in a, a
+    assert a == b
+
+
 if __name__ == "__main__" and sys.argv[1:2] == ["--overflow"]:
     import json
     print(json.dumps(_overflow(sys.argv[2])))
+if __name__ == "__main__" and sys.argv[1:] == ["--hash"]:
+    import json
+    print(json.dumps(_grad_hash()))
