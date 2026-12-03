@@ -2,7 +2,7 @@
 
 Team 6 review: the kernel had no test in this repository. Cases: V a multiple of the 8192 block and not, softcap on and
 off, targets outside the vocabulary, eval under no_grad, a second backward, all targets ignored, no rows.
-Run: PYTHONPATH=. python -m pytest -q tests/kernels/test_cross_entropy.py"""
+Run: PYTHONPATH=. python -m pytest -q tests/gpu/test_cross_entropy.py"""
 import pytest
 import torch
 import torch.nn.functional as F

@@ -4,7 +4,7 @@ agreement with kas_stream, and a bit-equal backward in two processes.
 Team 6 review: v10 had no test in this repository (the CPU gate runs kas_stream). Tolerances: the fp32 IEEE path and
 the fp64 path are exactness checks; the bf16 speed path is held to v10's own gates (gradients 3e-2; the loss gate 1e-4
 holds for the mean over many tokens: one token is about 1e-2, see test_bf16_loss_error_shrinks_with_n).
-Run: PYTHONPATH=. python -m pytest -q tests/kernels/test_kas_v10.py"""
+Run: PYTHONPATH=. python -m pytest -q tests/gpu/test_kas_v10.py"""
 import sys
 
 import pytest
@@ -143,8 +143,8 @@ def _grad_hash():
 
 
 def test_backward_bit_equal_in_two_processes():
-    a = run_fresh("tests.kernels.test_kas_v10", "--hash")
-    b = run_fresh("tests.kernels.test_kas_v10", "--hash")
+    a = run_fresh("tests.gpu.test_kas_v10", "--hash")
+    b = run_fresh("tests.gpu.test_kas_v10", "--hash")
     assert "sha256" in a, a
     assert a == b
 

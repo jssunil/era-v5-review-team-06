@@ -3,7 +3,7 @@ bit-equal backward in two processes.
 
 Team 6 review: the kernel had no test in this repository. One rule for invalid entries everywhere: a selected index is
 used only when mask > 0.5 and 0 <= index < T_kv (the inverse index for dK/dV already drops index < 0; the forward and
-dQ kernels did not). Run: PYTHONPATH=. python -m pytest -q tests/kernels/test_sparse_attn.py"""
+dQ kernels did not). Run: PYTHONPATH=. python -m pytest -q tests/gpu/test_sparse_attn.py"""
 import sys
 
 import pytest
@@ -126,8 +126,8 @@ def _grad_hash():
 
 
 def test_bit_equal_in_two_processes():
-    a = run_fresh("tests.kernels.test_sparse_attn", "--hash")
-    b = run_fresh("tests.kernels.test_sparse_attn", "--hash")
+    a = run_fresh("tests.gpu.test_sparse_attn", "--hash")
+    b = run_fresh("tests.gpu.test_sparse_attn", "--hash")
     assert "sha256" in a, a
     assert a == b
 

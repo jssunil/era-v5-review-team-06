@@ -3,7 +3,7 @@ offsets variant with its documented bound, and expert offsets past 2^31 elements
 
 Team 6 review: the kernel had no test in this repository. The 2^31 cases run in a fresh process (an illegal memory
 access poisons the CUDA context for every later test) and skip when the GPU has too little free memory.
-Run: PYTHONPATH=. python -m pytest -q tests/kernels/test_moe_grouped_gemm.py"""
+Run: PYTHONPATH=. python -m pytest -q tests/gpu/test_moe_grouped_gemm.py"""
 import sys
 
 import pytest
@@ -99,7 +99,7 @@ def _overflow(which: str) -> dict:
 @pytest.mark.skipif(not CUDA or free_gib() < 6.0, reason="needs about 5 GB of free GPU memory")
 @pytest.mark.parametrize("which", ["fwd", "dweight"])
 def test_expert_offsets_past_2_31_elements(which):
-    out = run_fresh("tests.kernels.test_moe_grouped_gemm", "--overflow", which)
+    out = run_fresh("tests.gpu.test_moe_grouped_gemm", "--overflow", which)
     assert "rel" in out, out
     assert out["rel"] < 1e-2
 
