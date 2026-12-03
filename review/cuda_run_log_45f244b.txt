@@ -1,5 +1,5 @@
-Team 6 review: CUDA run log at commit 0379312 (0379312b1e4465615b6ad196a7dcb79506ca18a1)
-date: 2026-12-03 22:11 IST
+Team 6 review: CUDA run log at commit 45f244b (45f244b3aa59ec784616992a895a9ddc31c64d70)
+date: 2026-12-03 22:23 IST
 python 3.14.4, torch 2.14.1+cu130, triton 3.8.0, CUDA 13.0; one local GPU, 15.4 GiB
 
 ## sha256 of the kernel, model, test and bench files
@@ -23,16 +23,16 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 tests/__init__.
 201baf4b318db8ef7b9959cd314d4f4c04eae13f81ee583b9ab2d3c406776f3d tests/gates/test_head_ce.py
 8e2ddb28bd9faae13ce9871dd56afe128a776da9d7bfb356aa631d341fc56f1a tests/kernels/test_fused_proj_fixed.py
 1ca10f55807d72ce017d6df99e5652063440ae9f7c4841be2b008f699a4b4f49 tests/kernels/test_kas_stream.py
-da8e370e65dce5b96df2e22efa76901c31b8f48b66dd58efd715c74ec34829cf tests/gpu/test_cross_entropy.py
+46c08ffc7ba01d7744a61a48287e62f45331c9f473685d5e84550c2e0bf450f4 tests/gpu/test_cross_entropy.py
 4eb1b3e4596dc3e356f59974dd2362f11f1b6998b168ad6d6cae5a3d36a4451b tests/gpu/test_kas_v10.py
-112639aada1795bbbda41d07647fcea5327b8987b8369fc14bda34ce0e77e188 tests/gpu/test_moe_grouped_gemm.py
+1ecfae7502baf819df1b69e4401ac4c5becff433cc714e48c97cf92141818ce4 tests/gpu/test_moe_grouped_gemm.py
 fd0261af23432ecefa7d83120111a8e9e2fdfcab71e3c111b9ee74bd6ea85a35 tests/gpu/test_sparse_attn.py
 34ace9b38e1f673bbd01b01baad5c93b5bab56babf79988f4f98ac2b03acdc55 review/grad_coverage.py
 0801182545bb73e0df9deb494842f2016ee1d0b632dc70349212b3cd0ea86bab review/profile_kernels.py
 
 ## $ PYTHONPATH=. python -m pytest -v tests/
 ============================= test session starts ==============================
-collecting ... collected 91 items
+collecting ... collected 93 items
 
 tests/gates/test_head_ce.py::test_matches_head_forward_in_an_open_step[15.0] PASSED [  1%]
 tests/gates/test_head_ce.py::test_matches_head_forward_in_an_open_step[0.0] PASSED [  2%]
@@ -44,9 +44,9 @@ tests/gates/test_head_ce.py::test_ignore_index_skipped PASSED            [  7%]
 tests/gates/test_head_ce.py::test_all_targets_ignored_gives_zero_loss_and_zero_grads PASSED [  8%]
 tests/gates/test_head_ce.py::test_target_outside_vocab_raises[257] PASSED [  9%]
 tests/gates/test_head_ce.py::test_target_outside_vocab_raises[-5] PASSED [ 10%]
-tests/gpu/test_cross_entropy.py::test_fp32_matches_fp64[0.0-8192] PASSED [ 12%]
-tests/gpu/test_cross_entropy.py::test_fp32_matches_fp64[0.0-50257] PASSED [ 13%]
-tests/gpu/test_cross_entropy.py::test_fp32_matches_fp64[15.0-8192] PASSED [ 14%]
+tests/gpu/test_cross_entropy.py::test_fp32_matches_fp64[0.0-8192] PASSED [ 11%]
+tests/gpu/test_cross_entropy.py::test_fp32_matches_fp64[0.0-50257] PASSED [ 12%]
+tests/gpu/test_cross_entropy.py::test_fp32_matches_fp64[15.0-8192] PASSED [ 13%]
 tests/gpu/test_cross_entropy.py::test_fp32_matches_fp64[15.0-50257] PASSED [ 15%]
 tests/gpu/test_cross_entropy.py::test_softcap_padding_adds_no_mass[50257] PASSED [ 16%]
 tests/gpu/test_cross_entropy.py::test_softcap_padding_adds_no_mass[65537] PASSED [ 17%]
@@ -54,16 +54,17 @@ tests/gpu/test_cross_entropy.py::test_target_outside_vocab_raises[1000] PASSED [
 tests/gpu/test_cross_entropy.py::test_target_outside_vocab_raises[-3] PASSED [ 19%]
 tests/gpu/test_cross_entropy.py::test_no_grad_eval_builds_no_weight_gradient PASSED [ 20%]
 tests/gpu/test_cross_entropy.py::test_second_backward_gives_the_same_gradient PASSED [ 21%]
-tests/gpu/test_cross_entropy.py::test_all_ignored_and_no_rows PASSED     [ 23%]
-tests/gpu/test_cross_entropy.py::test_bf16_multi_chunk_matches_fp64[8192-0.0] PASSED [ 24%]
-tests/gpu/test_cross_entropy.py::test_bf16_multi_chunk_matches_fp64[50257-15.0] PASSED [ 25%]
-tests/gpu/test_cross_entropy.py::test_bf16_weight_gradient_error_does_not_grow_with_chunk_count XFAIL [ 26%]
+tests/gpu/test_cross_entropy.py::test_all_ignored_and_no_rows PASSED     [ 22%]
+tests/gpu/test_cross_entropy.py::test_bf16_multi_chunk_matches_fp64[8192-0.0] PASSED [ 23%]
+tests/gpu/test_cross_entropy.py::test_bf16_multi_chunk_matches_fp64[50257-15.0] PASSED [ 24%]
+tests/gpu/test_cross_entropy.py::test_bf16_weight_gradient_error_does_not_grow_with_chunk_count XFAIL [ 25%]
+tests/gpu/test_cross_entropy.py::test_bit_equal_in_two_processes PASSED  [ 26%]
 tests/gpu/test_kas_v10.py::test_exact_paths_match_fp64[dtype0-5e-06-5e-06-odd_shape] PASSED [ 27%]
-tests/gpu/test_kas_v10.py::test_exact_paths_match_fp64[dtype0-5e-06-5e-06-length_one] PASSED [ 28%]
-tests/gpu/test_kas_v10.py::test_exact_paths_match_fp64[dtype0-5e-06-5e-06-below_one_tile] PASSED [ 29%]
-tests/gpu/test_kas_v10.py::test_exact_paths_match_fp64[dtype0-5e-06-5e-06-largest_id] PASSED [ 30%]
-tests/gpu/test_kas_v10.py::test_exact_paths_match_fp64[dtype0-5e-06-5e-06-half_ignored] PASSED [ 31%]
-tests/gpu/test_kas_v10.py::test_exact_paths_match_fp64[dtype0-5e-06-5e-06-V_not_multiple_of_128] PASSED [ 32%]
+tests/gpu/test_kas_v10.py::test_exact_paths_match_fp64[dtype0-5e-06-5e-06-length_one] PASSED [ 29%]
+tests/gpu/test_kas_v10.py::test_exact_paths_match_fp64[dtype0-5e-06-5e-06-below_one_tile] PASSED [ 30%]
+tests/gpu/test_kas_v10.py::test_exact_paths_match_fp64[dtype0-5e-06-5e-06-largest_id] PASSED [ 31%]
+tests/gpu/test_kas_v10.py::test_exact_paths_match_fp64[dtype0-5e-06-5e-06-half_ignored] PASSED [ 32%]
+tests/gpu/test_kas_v10.py::test_exact_paths_match_fp64[dtype0-5e-06-5e-06-V_not_multiple_of_128] PASSED [ 33%]
 tests/gpu/test_kas_v10.py::test_exact_paths_match_fp64[dtype1-1e-12-1e-06-odd_shape] PASSED [ 34%]
 tests/gpu/test_kas_v10.py::test_exact_paths_match_fp64[dtype1-1e-12-1e-06-length_one] PASSED [ 35%]
 tests/gpu/test_kas_v10.py::test_exact_paths_match_fp64[dtype1-1e-12-1e-06-below_one_tile] PASSED [ 36%]
@@ -72,8 +73,8 @@ tests/gpu/test_kas_v10.py::test_exact_paths_match_fp64[dtype1-1e-12-1e-06-half_i
 tests/gpu/test_kas_v10.py::test_exact_paths_match_fp64[dtype1-1e-12-1e-06-V_not_multiple_of_128] PASSED [ 39%]
 tests/gpu/test_kas_v10.py::test_bf16_path_within_the_gradient_gate[odd_shape] PASSED [ 40%]
 tests/gpu/test_kas_v10.py::test_bf16_path_within_the_gradient_gate[length_one] PASSED [ 41%]
-tests/gpu/test_kas_v10.py::test_bf16_path_within_the_gradient_gate[below_one_tile] PASSED [ 42%]
-tests/gpu/test_kas_v10.py::test_bf16_path_within_the_gradient_gate[largest_id] PASSED [ 43%]
+tests/gpu/test_kas_v10.py::test_bf16_path_within_the_gradient_gate[below_one_tile] PASSED [ 43%]
+tests/gpu/test_kas_v10.py::test_bf16_path_within_the_gradient_gate[largest_id] PASSED [ 44%]
 tests/gpu/test_kas_v10.py::test_bf16_path_within_the_gradient_gate[half_ignored] PASSED [ 45%]
 tests/gpu/test_kas_v10.py::test_bf16_path_within_the_gradient_gate[V_not_multiple_of_128] PASSED [ 46%]
 tests/gpu/test_kas_v10.py::test_bf16_loss_error_shrinks_with_n PASSED    [ 47%]
@@ -84,8 +85,8 @@ tests/gpu/test_kas_v10.py::test_empty_input_and_all_ignored[16] PASSED   [ 51%]
 tests/gpu/test_kas_v10.py::test_gradcheck_fp64 PASSED                    [ 52%]
 tests/gpu/test_kas_v10.py::test_training_without_step_mask_raises PASSED [ 53%]
 tests/gpu/test_kas_v10.py::test_target_outside_vocab_raises_with_check_targets PASSED [ 54%]
-tests/gpu/test_kas_v10.py::test_w_out_width_must_match_the_codec PASSED  [ 56%]
-tests/gpu/test_kas_v10.py::test_v10_and_stream_agree_with_the_same_mask PASSED [ 57%]
+tests/gpu/test_kas_v10.py::test_w_out_width_must_match_the_codec PASSED  [ 55%]
+tests/gpu/test_kas_v10.py::test_v10_and_stream_agree_with_the_same_mask PASSED [ 56%]
 tests/gpu/test_kas_v10.py::test_backward_bit_equal_in_two_processes PASSED [ 58%]
 tests/gpu/test_moe_grouped_gemm.py::test_matches_fp64_with_empty_experts[dtype0-0.01] PASSED [ 59%]
 tests/gpu/test_moe_grouped_gemm.py::test_matches_fp64_with_empty_experts[dtype1-1e-05] PASSED [ 60%]
@@ -94,16 +95,17 @@ tests/gpu/test_moe_grouped_gemm.py::test_offsets_variant_equals_counts_variant P
 tests/gpu/test_moe_grouped_gemm.py::test_offsets_variant_with_the_token_count_as_bound PASSED [ 63%]
 tests/gpu/test_moe_grouped_gemm.py::test_expert_offsets_past_2_31_elements[fwd] PASSED [ 64%]
 tests/gpu/test_moe_grouped_gemm.py::test_expert_offsets_past_2_31_elements[dweight] PASSED [ 65%]
+tests/gpu/test_moe_grouped_gemm.py::test_bit_equal_in_two_processes PASSED [ 66%]
 tests/gpu/test_sparse_attn.py::test_matches_fp64_reference[dtype0-1e-05-causal] PASSED [ 67%]
 tests/gpu/test_sparse_attn.py::test_matches_fp64_reference[dtype0-1e-05-odd_D_and_k] PASSED [ 68%]
 tests/gpu/test_sparse_attn.py::test_matches_fp64_reference[dtype0-1e-05-length_one] PASSED [ 69%]
 tests/gpu/test_sparse_attn.py::test_matches_fp64_reference[dtype0-1e-05-Tkv_not_T] PASSED [ 70%]
-tests/gpu/test_sparse_attn.py::test_matches_fp64_reference[dtype1-0.01-causal] PASSED [ 71%]
-tests/gpu/test_sparse_attn.py::test_matches_fp64_reference[dtype1-0.01-odd_D_and_k] PASSED [ 72%]
-tests/gpu/test_sparse_attn.py::test_matches_fp64_reference[dtype1-0.01-length_one] PASSED [ 73%]
-tests/gpu/test_sparse_attn.py::test_matches_fp64_reference[dtype1-0.01-Tkv_not_T] PASSED [ 74%]
-tests/gpu/test_sparse_attn.py::test_negative_index_is_not_selected PASSED [ 75%]
-tests/gpu/test_sparse_attn.py::test_index_past_kv_is_not_selected PASSED [ 76%]
+tests/gpu/test_sparse_attn.py::test_matches_fp64_reference[dtype1-0.01-causal] PASSED [ 72%]
+tests/gpu/test_sparse_attn.py::test_matches_fp64_reference[dtype1-0.01-odd_D_and_k] PASSED [ 73%]
+tests/gpu/test_sparse_attn.py::test_matches_fp64_reference[dtype1-0.01-length_one] PASSED [ 74%]
+tests/gpu/test_sparse_attn.py::test_matches_fp64_reference[dtype1-0.01-Tkv_not_T] PASSED [ 75%]
+tests/gpu/test_sparse_attn.py::test_negative_index_is_not_selected PASSED [ 76%]
+tests/gpu/test_sparse_attn.py::test_index_past_kv_is_not_selected PASSED [ 77%]
 tests/gpu/test_sparse_attn.py::test_fully_masked_row_gives_zero_output_and_grads PASSED [ 78%]
 tests/gpu/test_sparse_attn.py::test_duplicate_index_counts_twice PASSED  [ 79%]
 tests/gpu/test_sparse_attn.py::test_split_k_settings_agree[1] PASSED     [ 80%]
@@ -111,9 +113,9 @@ tests/gpu/test_sparse_attn.py::test_split_k_settings_agree[4] PASSED     [ 81%]
 tests/gpu/test_sparse_attn.py::test_split_k_settings_agree[16] PASSED    [ 82%]
 tests/gpu/test_sparse_attn.py::test_bit_equal_in_two_processes PASSED    [ 83%]
 tests/kernels/test_fused_proj_fixed.py::test_multi_proj_gradcheck_fp64 PASSED [ 84%]
-tests/kernels/test_fused_proj_fixed.py::test_multi_proj_unused_output PASSED [ 85%]
-tests/kernels/test_fused_proj_fixed.py::test_scatter_gradcheck_fp64 PASSED [ 86%]
-tests/kernels/test_fused_proj_fixed.py::test_beta_gk_projection[dtype0-0.01-True] PASSED [ 87%]
+tests/kernels/test_fused_proj_fixed.py::test_multi_proj_unused_output PASSED [ 86%]
+tests/kernels/test_fused_proj_fixed.py::test_scatter_gradcheck_fp64 PASSED [ 87%]
+tests/kernels/test_fused_proj_fixed.py::test_beta_gk_projection[dtype0-0.01-True] PASSED [ 88%]
 tests/kernels/test_fused_proj_fixed.py::test_beta_gk_projection[dtype0-0.01-False] PASSED [ 89%]
 tests/kernels/test_fused_proj_fixed.py::test_beta_gk_projection[dtype1-1e-05-True] PASSED [ 90%]
 tests/kernels/test_fused_proj_fixed.py::test_beta_gk_projection[dtype1-1e-05-False] PASSED [ 91%]
@@ -126,12 +128,12 @@ tests/kernels/test_kas_stream.py::test_w_out_width_must_match_the_codec PASSED [
 tests/kernels/test_kas_stream.py::test_empty_and_single_token[0] PASSED  [ 98%]
 tests/kernels/test_kas_stream.py::test_empty_and_single_token[1] PASSED  [100%]
 
-======================== 90 passed, 1 xfailed in 24.22s ========================
+======================== 92 passed, 1 xfailed in 32.03s ========================
 
 ## $ CUDA_VISIBLE_DEVICES= PYTHONPATH=. python -m pytest -q tests/
-..........ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 79%]
-ssss...sssss.......                                                      [100%]
-20 passed, 71 skipped in 2.74s
+..........ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 77%]
+ssssss...sssss.......                                                    [100%]
+20 passed, 73 skipped in 1.56s
 
 ## $ PYTHONPATH=. python review/grad_coverage.py
 v10 (fast path): params ['W_out', 'beta', 'unigram', 'tok_u', 'tok_c'], None or zero grads: []
