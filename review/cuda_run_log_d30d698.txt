@@ -1,5 +1,5 @@
-Team 6 review: CUDA run log at commit 45f244b (45f244b3aa59ec784616992a895a9ddc31c64d70)
-date: 2026-12-03 22:23 IST
+Team 6 review: CUDA run log at commit d30d698 (d30d69830fd8ed541c0cc62d1f0ea2b8c0f5ea37)
+date: 2026-12-03 22:40 IST
 python 3.14.4, torch 2.14.1+cu130, triton 3.8.0, CUDA 13.0; one local GPU, 15.4 GiB
 
 ## sha256 of the kernel, model, test and bench files
@@ -21,7 +21,7 @@ b4a0ee3d178aace7f902edb522557d2faa29ec43669fb2372be182d570ba82f6 v5/model/norms.
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 tests/__init__.py
 77963215e8a7d3e87c388a9413e0bfbe345242236aadfe5d7c9879536427a5c8 tests/helpers.py
 201baf4b318db8ef7b9959cd314d4f4c04eae13f81ee583b9ab2d3c406776f3d tests/gates/test_head_ce.py
-8e2ddb28bd9faae13ce9871dd56afe128a776da9d7bfb356aa631d341fc56f1a tests/kernels/test_fused_proj_fixed.py
+3f4a4ed3e4fc0793292e1da3a6d578be09842d460f0ada681ad7fa3e672d01e9 tests/kernels/test_fused_proj_fixed.py
 1ca10f55807d72ce017d6df99e5652063440ae9f7c4841be2b008f699a4b4f49 tests/kernels/test_kas_stream.py
 46c08ffc7ba01d7744a61a48287e62f45331c9f473685d5e84550c2e0bf450f4 tests/gpu/test_cross_entropy.py
 4eb1b3e4596dc3e356f59974dd2362f11f1b6998b168ad6d6cae5a3d36a4451b tests/gpu/test_kas_v10.py
@@ -128,12 +128,18 @@ tests/kernels/test_kas_stream.py::test_w_out_width_must_match_the_codec PASSED [
 tests/kernels/test_kas_stream.py::test_empty_and_single_token[0] PASSED  [ 98%]
 tests/kernels/test_kas_stream.py::test_empty_and_single_token[1] PASSED  [100%]
 
-======================== 92 passed, 1 xfailed in 32.03s ========================
+======================== 92 passed, 1 xfailed in 32.14s ========================
 
 ## $ CUDA_VISIBLE_DEVICES= PYTHONPATH=. python -m pytest -q tests/
 ..........ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 77%]
 ssssss...sssss.......                                                    [100%]
-20 passed, 73 skipped in 1.56s
+20 passed, 73 skipped in 1.07s
+
+## CPU only, Triton not importable (a stub triton.py that raises ModuleNotFoundError first on the path)
+## $ CUDA_VISIBLE_DEVICES= PYTHONPATH=<stub>:. python -m pytest -q tests/
+..........ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 77%]
+ssssssss.sssss.......                                                    [100%]
+18 passed, 75 skipped in 0.89s
 
 ## $ PYTHONPATH=. python review/grad_coverage.py
 v10 (fast path): params ['W_out', 'beta', 'unigram', 'tok_u', 'tok_c'], None or zero grads: []
