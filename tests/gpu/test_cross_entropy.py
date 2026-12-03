@@ -158,7 +158,7 @@ def _bf16_vs_fp64(h, W, y, cap, rows_per_chunk):
 def test_bf16_multi_chunk_matches_fp64(V, cap):
     """bf16 over 17 chunks of 256 rows (N 4097: the last chunk has 1 row; rows 256..511 are a fully ignored chunk)
     against the float64 reference: loss, hidden-state and weight gradients. Measured on one local GPU (3 seeds,
-    1 to 257 chunks): loss 3.4e-6 relative, dh up to 3.9e-2, dW up to 1.4e-2. The bounds leave about 1.3x to 2x."""
+    2 to 257 chunks): loss 3.4e-6 relative, dh up to 3.9e-2, dW up to 1.4e-2. The bounds leave about 1.3x to 2x."""
     h, W, y = _bf16_case(4097, V, 256)
     l_err, dh_err, dw_err, dh = _bf16_vs_fp64(h, W, y, cap, 256)
     assert l_err < 2e-5
@@ -168,13 +168,15 @@ def test_bf16_multi_chunk_matches_fp64(V, cap):
 
 
 @pytest.mark.xfail(strict=True, reason="grad_weight is accumulated in bf16 across chunks (dtype audit, section 4). "
-                   "Measured dW error vs float64 at V 8192: 6.2e-3 in 1 chunk, 1.4e-2 in 65 chunks; an fp32 "
-                   "accumulator gives 4.1e-3 to 4.4e-3 at any chunk count (7.2e-3 after the final bf16 cast). "
-                   "Proposal for TSAI; remove this mark when the kernel accumulates in fp32.")
+                   "Measured dW error vs float64 at V 8192, N 4096 (3 seeds): 5.4e-3 in 1 chunk, 1.3e-2 in 64 "
+                   "chunks; an fp32 accumulator gives 4.2e-3 to 4.4e-3 at any chunk count (7.2e-3 after the final "
+                   "bf16 cast). Proposal for TSAI; remove this mark when the kernel accumulates in fp32.")
 def test_bf16_weight_gradient_error_does_not_grow_with_chunk_count():
-    h, W, y = _bf16_case(4097, 8192, 256)
-    one = _bf16_vs_fp64(h, W, y, 0.0, 8192)[2]   # 8192 >= N: one chunk
-    many = _bf16_vs_fp64(h, W, y, 0.0, 64)[2]    # 65 chunks
+    """N 4096, a power of two, so 8192 rows per chunk is really one chunk. The kernel caps the chunk at N and rounds
+    it down to a power of two, so N 4097 would run as [4096, 1] (@TharunSivamani, PR #1)."""
+    h, W, y = _bf16_case(4096, 8192, 256)
+    one = _bf16_vs_fp64(h, W, y, 0.0, 8192)[2]   # one chunk of 4096
+    many = _bf16_vs_fp64(h, W, y, 0.0, 64)[2]    # 64 chunks of 64
     assert many <= 1.25 * one
 
 
