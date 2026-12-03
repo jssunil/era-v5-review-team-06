@@ -1,5 +1,5 @@
-Team 6 review: CUDA run log at commit d30d698 (d30d69830fd8ed541c0cc62d1f0ea2b8c0f5ea37)
-date: 2026-12-03 22:40 IST
+Team 6 review: CUDA run log at commit 319f3c7 (319f3c74263fce784a9e39d7b55d11bb4aa692b2)
+date: 2026-12-03 23:04 IST
 python 3.14.4, torch 2.14.1+cu130, triton 3.8.0, CUDA 13.0; one local GPU, 15.4 GiB
 
 ## sha256 of the kernel, model, test and bench files
@@ -23,7 +23,7 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 tests/__init__.
 201baf4b318db8ef7b9959cd314d4f4c04eae13f81ee583b9ab2d3c406776f3d tests/gates/test_head_ce.py
 3f4a4ed3e4fc0793292e1da3a6d578be09842d460f0ada681ad7fa3e672d01e9 tests/kernels/test_fused_proj_fixed.py
 1ca10f55807d72ce017d6df99e5652063440ae9f7c4841be2b008f699a4b4f49 tests/kernels/test_kas_stream.py
-46c08ffc7ba01d7744a61a48287e62f45331c9f473685d5e84550c2e0bf450f4 tests/gpu/test_cross_entropy.py
+d5712d6c1f52dd60196a9a76334365bc743a7d8d028762e05db5e4c93957098b tests/gpu/test_cross_entropy.py
 4eb1b3e4596dc3e356f59974dd2362f11f1b6998b168ad6d6cae5a3d36a4451b tests/gpu/test_kas_v10.py
 1ecfae7502baf819df1b69e4401ac4c5becff433cc714e48c97cf92141818ce4 tests/gpu/test_moe_grouped_gemm.py
 fd0261af23432ecefa7d83120111a8e9e2fdfcab71e3c111b9ee74bd6ea85a35 tests/gpu/test_sparse_attn.py
@@ -128,18 +128,18 @@ tests/kernels/test_kas_stream.py::test_w_out_width_must_match_the_codec PASSED [
 tests/kernels/test_kas_stream.py::test_empty_and_single_token[0] PASSED  [ 98%]
 tests/kernels/test_kas_stream.py::test_empty_and_single_token[1] PASSED  [100%]
 
-======================== 92 passed, 1 xfailed in 32.14s ========================
+======================== 92 passed, 1 xfailed in 32.35s ========================
 
 ## $ CUDA_VISIBLE_DEVICES= PYTHONPATH=. python -m pytest -q tests/
 ..........ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 77%]
 ssssss...sssss.......                                                    [100%]
-20 passed, 73 skipped in 1.07s
+20 passed, 73 skipped in 1.05s
 
 ## CPU only, Triton not importable (a stub triton.py that raises ModuleNotFoundError first on the path)
 ## $ CUDA_VISIBLE_DEVICES= PYTHONPATH=<stub>:. python -m pytest -q tests/
 ..........ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 77%]
 ssssssss.sssss.......                                                    [100%]
-18 passed, 75 skipped in 0.89s
+18 passed, 75 skipped in 0.84s
 
 ## $ PYTHONPATH=. python review/grad_coverage.py
 v10 (fast path): params ['W_out', 'beta', 'unigram', 'tok_u', 'tok_c'], None or zero grads: []
